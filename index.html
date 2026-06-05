@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enfants Gatés — Gestion Financière 2026</title>
+<script>
+  (function() {
+    const PIN = '10071995';
+    if (sessionStorage.getItem('eg-auth') !== '1') {
+      document.addEventListener('DOMContentLoaded', function() {
+        document.body.style.display = 'none';
+        const overlay = document.createElement('div');
+        overlay.id = 'login-overlay';
+        overlay.innerHTML = `
+          <div style="min-height:100vh;background:#fdf4ec;display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',system-ui,sans-serif">
+            <div style="background:#fce1ca;border:1px solid rgba(108,21,30,0.2);border-radius:20px;padding:48px 40px;width:100%;max-width:360px;text-align:center;box-shadow:0 8px 40px rgba(108,21,30,0.12)">
+              <img src="logo.svg" alt="Enfants Gatés" style="height:60px;margin-bottom:24px">
+              <h2 style="color:#6c151e;font-size:1.1rem;font-weight:700;margin-bottom:6px">Gestion Financière 2026</h2>
+              <p style="color:rgba(108,21,30,0.6);font-size:0.85rem;margin-bottom:28px">Accès réservé</p>
+              <input id="pin-input" type="password" inputmode="numeric" placeholder="Code d'accès"
+                style="width:100%;padding:14px 16px;border:2px solid rgba(108,21,30,0.2);border-radius:10px;font-size:1.1rem;text-align:center;background:white;color:#4e0f16;outline:none;letter-spacing:0.3em;margin-bottom:12px"
+                onkeydown="if(event.key==='Enter') checkPin()">
+              <div id="pin-error" style="color:#8f2030;font-size:0.82rem;min-height:20px;margin-bottom:12px"></div>
+              <button onclick="checkPin()"
+                style="width:100%;padding:14px;background:#6c151e;color:#fce1ca;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer">
+                Accéder
+              </button>
+            </div>
+          </div>`;
+        document.body.parentNode.insertBefore(overlay, document.body);
+        document.getElementById('pin-input').focus();
+      });
+    }
+    window.checkPin = function() {
+      const input = document.getElementById('pin-input');
+      if (input.value === PIN) {
+        sessionStorage.setItem('eg-auth', '1');
+        document.getElementById('login-overlay').remove();
+        document.body.style.display = '';
+      } else {
+        document.getElementById('pin-error').textContent = 'Code incorrect, réessayez.';
+        input.value = '';
+        input.focus();
+        input.style.borderColor = '#8f2030';
+        setTimeout(() => { input.style.borderColor = 'rgba(108,21,30,0.2)'; }, 1500);
+      }
+    };
+  })();
+</script>
+<style>
+  :root {
+    /* === Palette exacte enfantsgates-lyon.fr === */
+    --rouge:       #6c151e;
+    --rouge-deep:  #4e0f16;
+    --rouge-mid:   #7e1a24;
+    --rouge-light: #8f2030;
+    --beige:       #fce1ca;
+    --beige-dark:  #f0c5a0;
+    --beige-pale:  #fdf4ec;
+    --beige-muted: rgba(252,225,202,0.55);
+    --noir:        #1e0508;
+
+    /* Tokens UI */
+    --bg:     #fdf4ec;
+    --bg2:    #fce1ca;
+    --bg3:    #f0c5a0;
+    --border: rgba(108,21,30,0.2);
+
+    --text:  #4e0f16;
+    --text2: rgba(108,21,30,0.7);
+    --text3: rgba(108,21,30,0.4);
+
+    /* Sémantique */
+    --color-positive: #6c151e;
+    --color-negative: #7e1a24;
+    --color-neutral:  rgba(108,21,30,0.5);
+    --color-accent:   #8f2030;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  /* NAV */
+  nav { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; gap: 8px; height: 60px; position: sticky; top: 0; z-index: 100; }
+  .nav-logo { display: flex; align-items: center; margin-right: 16px; }
+  .nav-logo img { height: 38px; width: auto; }
+  .nav-btn { background: none; border: none; color: var(--text2); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.15s; white-space: nowrap; }
+  .nav-btn:hover { background: var(--bg3); color: var(--text); }
+  .nav-btn.active { background: var(--rouge); color: var(--beige); font-weight: 600; }
+
+  /* PAGES */
+  .page { display: none; padding: 24px; max-width: 1200px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* CARDS */
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text2); margin-bottom: 8px; }
+  .card-value { font-size: 2rem; font-weight: 700; }
+  .card-sub { font-size: 0.8rem; color: var(--text2); margin-top: 4px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+
+  /* SECTION TITLE */
+  .section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+
+  /* QUICK ACTIONS */
+  .quick-actions { display: flex; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
+  .action-btn { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 32px; border-radius: 16px; border: 2px solid; cursor: pointer; transition: all 0.2s; background: none; min-width: 160px; }
+  .action-btn.primary { border-color: var(--rouge); color: var(--rouge); }
+  .action-btn.primary:hover { background: rgba(108,21,30,0.06); transform: translateY(-2px); }
+  .action-btn.success { border-color: var(--rouge-light); color: var(--rouge-light); }
+  .action-btn.success:hover { background: rgba(108,21,30,0.06); transform: translateY(-2px); }
+  .action-btn.info { border-color: var(--rouge-mid); color: var(--rouge-mid); }
+  .action-btn.info:hover { background: rgba(108,21,30,0.06); transform: translateY(-2px); }
+  .action-btn .icon { font-size: 2rem; }
+  .action-btn .label { font-size: 0.9rem; font-weight: 600; text-align: center; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  th { background: var(--bg3); color: var(--text2); font-weight: 600; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.06em; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .tr-total td { background: var(--bg3); font-weight: 700; }
+
+  .positive { color: var(--rouge); font-weight: 600; }
+  .negative { color: var(--rouge-mid); }
+  .neutral { color: var(--text2); }
+  .amount { font-variant-numeric: tabular-nums; }
+
+  /* BADGE */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
+  .badge-green { background: rgba(108,21,30,0.10); color: var(--rouge); }
+  .badge-yellow { background: rgba(108,21,30,0.06); color: var(--rouge-mid); }
+  .badge-red { background: rgba(126,26,36,0.12); color: var(--rouge-light); }
+  .badge-blue { background: rgba(78,15,22,0.08); color: var(--rouge-deep); }
+
+  /* PROGRESS BAR */
+  .progress-wrap { background: var(--bg3); border-radius: 999px; height: 8px; overflow: hidden; margin-top: 8px; }
+  .progress-bar { height: 100%; border-radius: 999px; transition: width 0.5s; }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { padding: 20px 24px 0; display: flex; justify-content: space-between; align-items: center; }
+  .modal-header h2 { font-size: 1.1rem; font-weight: 700; }
+  .modal-close { background: none; border: none; color: var(--text2); cursor: pointer; font-size: 1.4rem; line-height: 1; padding: 4px; border-radius: 6px; }
+  .modal-close:hover { color: var(--text); background: var(--bg3); }
+  .modal-body { padding: 20px 24px 24px; }
+
+  /* FORM */
+  .form-grid { display: grid; gap: 16px; }
+  .form-grid-2 { grid-template-columns: 1fr 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text2); }
+  .form-group input, .form-group select, .form-group textarea {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); padding: 10px 12px; font-size: 0.9rem; width: 100%;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--beige-dark, #f0c5a0); box-shadow: 0 0 0 2px rgba(252,225,202,0.12);
+  }
+  .form-group textarea { resize: vertical; min-height: 70px; }
+  .form-divider { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); padding: 8px 0 4px; border-top: 1px solid var(--border); grid-column: 1 / -1; }
+  .form-total-row { background: var(--bg3); border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; grid-column: 1 / -1; }
+  .form-total-row .label { font-size: 0.85rem; color: var(--text2); }
+  .form-total-row .value { font-size: 1.1rem; font-weight: 700; color: var(--rouge); }
+  .ecart-warning { background: rgba(126,26,36,0.08); border: 1px solid rgba(126,26,36,0.3); border-radius: 8px; padding: 8px 12px; font-size: 0.8rem; color: var(--rouge-light); grid-column: 1 / -1; display: none; }
+  .ecart-ok { background: rgba(108,21,30,0.07); border: 1px solid rgba(108,21,30,0.2); border-radius: 8px; padding: 8px 12px; font-size: 0.8rem; color: var(--rouge); grid-column: 1 / -1; display: none; }
+
+  /* BUTTONS */
+  .btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.15s; }
+  .btn-primary { background: var(--rouge, #6c151e); color: #fce1ca; }
+  .btn-primary:hover { background: var(--rouge-deep, #4e0f16); }
+  .btn-secondary { background: white; color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--bg3); }
+  .btn-danger { background: rgba(108,21,30,0.08); color: var(--rouge-light); border: 1px solid rgba(108,21,30,0.2); }
+  .btn-danger:hover { background: rgba(108,21,30,0.15); }
+  .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+  /* CHARTS placeholder */
+  .chart-bar-wrap { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+  .chart-bar-row { display: grid; grid-template-columns: 60px 1fr 80px; align-items: center; gap: 8px; font-size: 0.8rem; }
+  .chart-bar-row .bar-label { color: var(--text2); text-align: right; }
+  .chart-bar-track { background: var(--bg3); border-radius: 4px; height: 20px; overflow: hidden; }
+  .chart-bar-fill { height: 100%; border-radius: 4px; }
+  .chart-bar-row .bar-val { color: var(--text); text-align: right; }
+
+  /* ALERT */
+  .alert { border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; margin-bottom: 16px; }
+  .alert-warning { background: rgba(126,26,36,0.07); border: 1px solid rgba(126,26,36,0.25); color: var(--rouge-mid); }
+  .alert-danger { background: rgba(78,15,22,0.08); border: 1px solid rgba(78,15,22,0.25); color: var(--rouge-light); }
+  .alert-success { background: rgba(108,21,30,0.06); border: 1px solid rgba(108,21,30,0.18); color: var(--rouge); }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 640px) {
+    .two-col { grid-template-columns: 1fr; }
+    .form-grid-2 { grid-template-columns: 1fr; }
+    .quick-actions { flex-direction: column; }
+    .action-btn { flex-direction: row; padding: 16px 20px; min-width: unset; }
+  }
+
+  /* SEARCH BAR */
+  .search-bar { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); font-size: 0.9rem; width: 100%; max-width: 320px; }
+  .search-bar:focus { outline: none; border-color: var(--rouge); box-shadow: 0 0 0 2px rgba(108,21,30,0.1); }
+
+  /* FILTER ROW */
+  .filter-row { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--text3); }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+
+  /* TOOLTIP-like inline info */
+  .inline-info { font-size: 0.75rem; color: var(--text3); margin-top: 2px; }
+
+  select option { background: var(--bg2); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ===== ENCAISSEMENTS EXCEL-LIKE ===== */
+  .page.active.page-full { display: flex; flex-direction: column; max-width: none; padding: 0; height: calc(100vh - 60px); }
+  .enc-toolbar { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); background: var(--bg2); flex-shrink: 0; }
+  .enc-table-container { flex: 1; overflow: auto; }
+
+  .enc-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; table-layout: fixed; }
+  .enc-table th { position: sticky; top: 0; z-index: 10; background: var(--rouge); color: var(--beige); font-weight: 600; text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.05em; padding: 10px 8px; text-align: center; border-right: 1px solid rgba(252,225,202,0.15); white-space: nowrap; }
+  .enc-table th.col-calc { background: var(--rouge-deep); }
+  .enc-table th.col-ca { background: var(--rouge-deep); font-size: 0.72rem; }
+
+  .enc-table td { padding: 0; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); vertical-align: middle; }
+  .enc-table tr:hover td { background: rgba(108,21,30,0.04); }
+  .enc-table tr.row-selected td { background: rgba(108,21,30,0.07); }
+  .enc-table tfoot td { background: var(--bg3); font-weight: 700; padding: 8px; text-align: right; font-size: 0.82rem; border-top: 2px solid var(--border); }
+  .enc-table tfoot td:first-child { text-align: left; }
+
+  /* Colonnes */
+  .col-jour  { width: 38px; }
+  .col-sem   { width: 42px; }
+  .col-num   { width: 84px; }
+  .col-calc  { width: 88px; }
+  .col-ca    { width: 92px; }
+  .col-notes { width: 260px; min-width: 260px; }
+
+  /* Groupes d'en-têtes */
+  .th-group  { text-align: center !important; font-size: 0.72rem; letter-spacing: 0.04em; border-bottom: 1px solid rgba(252,225,202,0.3); }
+  .th-caisse { background: var(--rouge) !important; }
+  .th-tpe    { background: #3d6b35 !important; }
+  .th-banque { background: #7a4a10 !important; }
+  .th-total  { background: var(--rouge-deep) !important; }
+  .th-ecart-esp { background: var(--rouge-deep) !important; }
+  .th-ca     { background: var(--rouge-deep) !important; }
+  .th-notes  { background: var(--rouge-deep) !important; text-align: left !important; }
+
+  /* Cellule calculée (lecture seule) */
+  .enc-table td.calc { background: rgba(108,21,30,0.04); text-align: right; padding: 8px; font-weight: 600; }
+  .enc-table td.calc.ca-cell { background: rgba(108,21,30,0.07); color: var(--rouge); font-weight: 700; }
+  .enc-table td.ecart-ok  { background: rgba(108,21,30,0.05); color: var(--rouge); text-align: right; padding: 8px; font-weight: 600; }
+  .enc-table td.ecart-err { background: rgba(126,26,36,0.12); color: var(--rouge-light); text-align: right; padding: 8px; font-weight: 600; }
+
+  /* Input inline Excel */
+  .enc-table td.editable input {
+    width: 100%; height: 100%; min-height: 36px;
+    background: transparent; border: none; outline: none;
+    text-align: right; padding: 8px 6px;
+    font-size: 0.85rem; font-family: inherit; color: var(--text);
+    cursor: default;
+  }
+  .enc-table td.editable input:focus {
+    background: white; border: 2px solid var(--rouge);
+    cursor: text; border-radius: 0;
+  }
+  .enc-table td.editable input.zero { color: var(--text3); }
+  .enc-table td.notes-cell input {
+    text-align: left; color: var(--text2); font-style: italic;
+  }
+  .enc-table td.date-cell { padding: 8px; font-size: 0.82rem; color: var(--text2); text-align: left; }
+  .enc-table td.date-cell input {
+    width: 100%; background: transparent; border: none; outline: none;
+    font-size: 0.82rem; color: var(--text2); padding: 0; cursor: default;
+  }
+  .enc-table td.date-cell input:focus { background: white; color: var(--text); border: 2px solid var(--rouge); cursor: text; }
+  .enc-table td.del-cell { text-align: center; padding: 4px; }
+  .enc-table td.del-cell button { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 1rem; padding: 4px 6px; border-radius: 4px; line-height: 1; }
+  .enc-table td.del-cell button:hover { background: rgba(108,21,30,0.1); color: var(--rouge); }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo" onclick="showPage('dashboard')" style="cursor:pointer"><img src="logo.svg" alt="Enfants Gatés"></span>
+  <button class="nav-btn active" onclick="showPage('dashboard')">Accueil</button>
+  <button class="nav-btn" onclick="showPage('encaissements')">Encaissements</button>
+  <button class="nav-btn" onclick="showPage('factures')">Factures</button>
+  <button class="nav-btn" onclick="showPage('synthese')">Synthèse</button>
+  <button class="nav-btn" onclick="showPage('pointmort')">Point mort</button>
+</nav>
+
+<!-- ======================== PAGE: DASHBOARD ======================== -->
+<div class="page active" id="page-dashboard">
+
+  <!-- ACTIONS RAPIDES -->
+  <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+    <div style="font-size:1.1rem;font-weight:700;color:var(--rouge)">Tableau de bord — <span id="db-date"></span></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="openModal('modal-encaissement')">+ Encaissements du jour</button>
+      <button class="btn btn-secondary" onclick="openModal('modal-facture')">+ Facture</button>
+      <button class="btn btn-secondary" onclick="showPage('synthese')">Voir la synthèse</button>
+    </div>
+  </div>
+
+  <!-- ALERTES -->
+  <div id="dashboard-alert"></div>
+
+  <!-- KPIs LIGNE 1 : CA -->
+  <div id="kpi-row1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:14px"></div>
+
+  <!-- KPIs LIGNE 2 : GESTION -->
+  <div id="kpi-row2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px"></div>
+
+  <!-- GRAPHIQUES + ACTIVITE -->
+  <div class="two-col">
+    <div class="card">
+      <div class="section-title" style="margin-bottom:12px">CA mensuel 2026</div>
+      <div id="chart-ca"></div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-bottom:12px">Activité récente</div>
+      <div id="recent-encaissements"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PAGE: ENCAISSEMENTS ======================== -->
+<div class="page page-full" id="page-encaissements">
+  <div class="enc-toolbar">
+    <div class="section-title" style="margin-bottom:0">Relevé de caisse</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <select id="enc-filter-mois" class="search-bar" style="max-width:160px" onchange="renderEncaissementsPage()">
+        <option value="">Tous les mois</option>
+      </select>
+      <button class="btn btn-primary" onclick="openModal('modal-encaissement')">+ Nouveau jour</button>
+    </div>
+  </div>
+  <div class="enc-table-container">
+    <table class="enc-table" id="enc-table">
+      <thead>
+        <tr>
+          <th rowspan="2" class="col-jour">Jour</th>
+          <th rowspan="2" class="col-sem">Sem.</th>
+          <th colspan="5" class="th-group th-caisse">LOGICIEL DE CAISSE</th>
+          <th rowspan="2" class="col-calc th-total">TOTAL caisse</th>
+          <th colspan="2" class="th-group th-tpe">TPE CARTE</th>
+          <th colspan="3" class="th-group th-banque">BANQUE (direct)</th>
+          <th rowspan="2" class="col-calc th-ecart-esp">Écart espèces</th>
+          <th rowspan="2" class="col-calc col-ca th-ca">CA du jour</th>
+          <th rowspan="2" class="col-notes th-notes">Notes</th>
+        </tr>
+        <tr>
+          <th class="col-num th-caisse">Espèces</th>
+          <th class="col-num th-caisse">Carte</th>
+          <th class="col-num th-caisse">Virements</th>
+          <th class="col-num th-caisse">Chèque</th>
+          <th class="col-num th-caisse">TR papier</th>
+          <th class="col-num th-tpe">TPE Carte</th>
+          <th class="col-calc th-tpe">Écart</th>
+          <th class="col-num th-banque">Virement</th>
+          <th class="col-num th-banque">Chq. encaissé</th>
+          <th class="col-num th-banque">Esp. récup.</th>
+        </tr>
+      </thead>
+      <tbody id="enc-table-body"></tbody>
+      <tfoot id="enc-table-foot"></tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- ======================== PAGE: FACTURES ======================== -->
+<div class="page" id="page-factures">
+  <div class="section-title">Factures fournisseurs 2026</div>
+  <div class="filter-row">
+    <input type="text" class="search-bar" placeholder="Rechercher..." id="fac-search" oninput="renderFacturesPage()">
+    <select id="fac-filter-cat" class="search-bar" style="max-width:180px" onchange="renderFacturesPage()">
+      <option value="">Toutes catégories</option>
+    </select>
+    <select id="fac-filter-statut" class="search-bar" style="max-width:160px" onchange="renderFacturesPage()">
+      <option value="">Tous statuts</option>
+      <option value="Payé">Payé</option>
+      <option value="En attente">En attente</option>
+      <option value="À régler">À régler</option>
+    </select>
+    <button class="btn btn-primary" onclick="openModal('modal-facture')">+ Nouvelle facture</button>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th><th>Fournisseur</th><th>Catégorie</th><th>Mois</th>
+            <th>HT</th><th>TVA</th><th>TTC</th><th>Statut</th><th>Mode paiement</th><th>Référence</th><th>Type</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="fac-table-body"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:24px; font-size:0.85rem;">
+      <span class="text2">Total TTC filtré : <strong id="fac-total-ttc" class="negative">0,00 €</strong></span>
+      <span class="text2">Total HT filtré : <strong id="fac-total-ht">0,00 €</strong></span>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PAGE: SYNTHESE ======================== -->
+<div class="page" id="page-synthese" style="padding:20px">
+  <div class="section-title">SYNTHÈSE ANNUELLE — 2026</div>
+
+  <div style="overflow-x:auto; margin-bottom:24px">
+    <table id="synthese-table" style="width:100%;border-collapse:collapse;font-size:0.82rem;white-space:nowrap"></table>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="section-title">INDICATEURS CLÉS</div>
+      <div id="synthese-indicators"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">CA mensuel 2026</div>
+      <div id="synthese-chart" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PAGE: POINT MORT ======================== -->
+<div class="page" id="page-pointmort">
+  <div class="section-title">Point mort — Seuil de rentabilité 2026</div>
+  <div class="two-col" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-title">Point mort mensuel moyen</div>
+      <div class="card-value" id="pm-mensuel">—</div>
+      <div class="card-sub">CA minimum à réaliser par mois</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Point mort journalier (~300 j. travaillés)</div>
+      <div class="card-value" id="pm-journalier">—</div>
+      <div class="card-sub">CA minimum par jour travaillé</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="section-title">Hypothèses</div>
+    <div class="form-grid form-grid-2">
+      <div class="form-group">
+        <label>Coût matière (% du CA TTC)</label>
+        <input type="number" id="pm-taux-matiere" value="30" min="0" max="100" onchange="updatePointMort()">
+        <span class="inline-info">Standard restauration : 30%</span>
+      </div>
+      <div class="form-group">
+        <label>Taux de marge sur coût variable</label>
+        <input type="number" id="pm-taux-marge" value="70" min="0" max="100" readonly style="opacity:0.6">
+        <span class="inline-info">Calculé automatiquement (100% − coût matière)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="section-title">Charges fixes mensuelles</div>
+    <div class="table-wrap">
+      <table id="pm-charges-table"></table>
+    </div>
+    <div style="margin-top:12px; display:flex; justify-content:flex-end; gap:16px; font-size:0.85rem;">
+      <span>Total mensuel : <strong id="pm-total-mensuel" class="negative">—</strong></span>
+      <span>Total annuel : <strong id="pm-total-annuel" class="negative">—</strong></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Suivi en temps réel</div>
+    <div id="pm-suivi"></div>
+  </div>
+</div>
+
+<!-- ======================== MODAL: ENCAISSEMENT ======================== -->
+<div class="modal-overlay" id="modal-encaissement">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>💰 Encaissements du jour</h2>
+      <button class="modal-close" onclick="closeModal('modal-encaissement')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="form-encaissement" onsubmit="saveEncaissement(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="enc-date" required>
+          </div>
+
+          <div class="form-divider">Logiciel de caisse</div>
+
+          <div class="form-grid form-grid-2" style="grid-column:1/-1">
+            <div class="form-group">
+              <label>Espèces (€)</label>
+              <input type="number" id="enc-especes" step="0.01" min="0" value="" placeholder="0.00" oninput="calcEncaissement()">
+            </div>
+            <div class="form-group">
+              <label>Carte CB (€)</label>
+              <input type="number" id="enc-carte" step="0.01" min="0" value="" placeholder="0.00" oninput="calcEncaissement()">
+            </div>
+            <div class="form-group">
+              <label>Virements (€)</label>
+              <input type="number" id="enc-virements" step="0.01" min="0" value="" placeholder="0.00" oninput="calcEncaissement()">
+            </div>
+            <div class="form-group">
+              <label>Chèque (€)</label>
+              <input type="number" id="enc-cheque" step="0.01" min="0" value="" placeholder="0.00" oninput="calcEncaissement()">
+            </div>
+            <div class="form-group">
+              <label>TR Papier (€)</label>
+              <input type="number" id="enc-tr" step="0.01" min="0" value="" placeholder="0.00" oninput="calcEncaissement()">
+            </div>
+          </div>
+
+          <div class="form-total-row">
+            <span class="label">TOTAL CAISSE</span>
+            <span class="value" id="enc-total-caisse">0,00 €</span>
+          </div>
+
+          <div class="form-divider">TPE (télécollecte)</div>
+
+          <div class="form-group" style="grid-column:1/-1">
+            <label>TPE Carte (€) — à saisir depuis tickets télécollecte</label>
+            <input type="number" id="enc-tpe" step="0.01" min="0" value="" placeholder="0.00" oninput="calcEncaissement()">
+            <span class="inline-info">Vous pouvez additionner plusieurs lots : ex. 520+780+225</span>
+          </div>
+
+          <div class="ecart-warning" id="enc-ecart-warning"></div>
+          <div class="ecart-ok" id="enc-ecart-ok"></div>
+
+          <div class="form-divider">Banque (direct)</div>
+
+          <div class="form-grid form-grid-2" style="grid-column:1/-1">
+            <div class="form-group">
+              <label>Virement banque (€)</label>
+              <input type="number" id="enc-vir-banque" step="0.01" min="0" value="" placeholder="0.00" oninput="calcEncaissement()">
+            </div>
+            <div class="form-group">
+              <label>Chèque banque (€)</label>
+              <input type="number" id="enc-chq-banque" step="0.01" min="0" value="" placeholder="0.00" oninput="calcEncaissement()">
+            </div>
+            <div class="form-group">
+              <label>Espèces récupérées (€)</label>
+              <input type="number" id="enc-esp-recup" step="0.01" min="0" value="" placeholder="0.00" oninput="calcEncaissement()">
+            </div>
+          </div>
+
+          <div class="form-total-row" style="grid-column:1/-1">
+            <span class="label" style="font-size:1rem; font-weight:700;">CA DU JOUR</span>
+            <span class="value" style="font-size:1.4rem;" id="enc-ca-jour">0,00 €</span>
+          </div>
+
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Notes</label>
+            <textarea id="enc-notes" placeholder="Fermeture exceptionnelle, événement, remarques..."></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-encaissement')">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== MODAL: FACTURE ======================== -->
+<div class="modal-overlay" id="modal-facture">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>🧾 Saisir une facture</h2>
+      <button class="modal-close" onclick="closeModal('modal-facture')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="form-facture" onsubmit="saveFacture(event)">
+        <div class="form-grid form-grid-2">
+          <div class="form-group">
+            <label>Date de la facture</label>
+            <input type="date" id="fac-date" required>
+          </div>
+          <div class="form-group">
+            <label>Mois (1-12)</label>
+            <input type="number" id="fac-mois" min="1" max="12" required placeholder="Ex: 6">
+          </div>
+
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Fournisseur</label>
+            <input type="text" id="fac-fournisseur" required placeholder="Nom du fournisseur">
+          </div>
+
+          <div class="form-group">
+            <label>Catégorie</label>
+            <select id="fac-categorie" required>
+              <option value="">— Choisir —</option>
+              <option>Personnel</option>
+              <option>Services</option>
+              <option>Prêts</option>
+              <option>Abonnements</option>
+              <option>Énergie</option>
+              <option>Loyer</option>
+              <option>Banque</option>
+              <option>Assurances</option>
+              <option>Adhésions</option>
+              <option>Droits d'auteur</option>
+              <option>Internet/Télécom</option>
+              <option>Achats matières</option>
+              <option>Autre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Type</label>
+            <select id="fac-type">
+              <option>Récurrent</option>
+              <option>Ponctuel</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Montant HT (€)</label>
+            <input type="number" id="fac-ht" step="0.01" min="0" placeholder="0.00" oninput="calcFacture()">
+          </div>
+          <div class="form-group">
+            <label>TVA (€)</label>
+            <input type="number" id="fac-tva" step="0.01" min="0" placeholder="0.00" oninput="calcFacture()">
+          </div>
+
+          <div class="form-total-row">
+            <span class="label">Montant TTC</span>
+            <span class="value" id="fac-ttc-calc">0,00 €</span>
+          </div>
+
+          <div class="form-group">
+            <label>Statut</label>
+            <select id="fac-statut">
+              <option>Payé</option>
+              <option>En attente</option>
+              <option>À régler</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Mode de paiement</label>
+            <select id="fac-mode">
+              <option>Prélèvement</option>
+              <option>Virement</option>
+              <option>Chèque</option>
+              <option>Carte</option>
+              <option>Espèces</option>
+              <option>Autre</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Référence / Note</label>
+            <input type="text" id="fac-ref" placeholder="N° facture, note, référence...">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-facture')">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA LAYER — localStorage
+// ============================================================
+
+const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+function getData(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
+}
+function setData(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+// ============================================================
+// SEED DATA from Excel
+// ============================================================
+function seedData() {
+  localStorage.removeItem('seeded');
+  localStorage.removeItem('seeded-v2');
+  if (localStorage.getItem('seeded-v3')) return;
+
+  // Encaissements — Mars, Avril, Juin en agrégé ; Mai en données journalières réelles
+  const encaissements = [
+    // Mars 2026 — agrégé
+    { id: 'seed-mars', date:'2026-03-31', especes:381.16, carte:14060.54, virements:448.6, cheque:0, tr:0, tpe:14060.54, virBanque:0, chqBanque:0, espRecup:0, notes:'Total mars 2026 (importé)', _seeded:true },
+    // Avril 2026 — agrégé
+    { id: 'seed-avr', date:'2026-04-30', especes:2565.1, carte:40130.67, virements:4701.49, cheque:2211.4, tr:64, tpe:40130.67, virBanque:0, chqBanque:2585, espRecup:0, notes:'Total avril 2026 (importé)', _seeded:true },
+    // Juin 2026 — agrégé
+    { id: 'seed-juin', date:'2026-06-30', especes:0, carte:0, virements:0, cheque:0, tr:1620, tpe:0, virBanque:0, chqBanque:0, espRecup:0, notes:'Total juin 2026 (importé)', _seeded:true },
+    // MAI 2026 — données journalières réelles (feuille 05-Mai)
+    { id:'day-2026-05-02', date:'2026-05-02', especes:260,    carte:2454.3,  virements:0,     cheque:0,   tr:0,   tpe:3848.13, virBanque:0,    chqBanque:0,      espRecup:370,    notes:'' },
+    { id:'day-2026-05-05', date:'2026-05-05', especes:42.6,   carte:2029.3,  virements:0,     cheque:0,   tr:0,   tpe:2058.8,  virBanque:180,  chqBanque:0,      espRecup:50,     notes:'180 (OMERIS)' },
+    { id:'day-2026-05-06', date:'2026-05-06', especes:68.5,   carte:1663.6,  virements:0,     cheque:0,   tr:16,  tpe:1662.1,  virBanque:1153, chqBanque:0,      espRecup:0,      notes:'1153 (ATLANTIC)' },
+    { id:'day-2026-05-07', date:'2026-05-07', especes:467,    carte:1153.8,  virements:0,     cheque:129, tr:0,   tpe:1311.8,  virBanque:0,    chqBanque:0,      espRecup:0,      notes:'' },
+    { id:'day-2026-05-08', date:'2026-05-08', especes:54.5,   carte:298.9,   virements:0,     cheque:0,   tr:0,   tpe:307.9,   virBanque:0,    chqBanque:0,      espRecup:0,      notes:'' },
+    { id:'day-2026-05-09', date:'2026-05-09', especes:25.8,   carte:2118,    virements:0,     cheque:0,   tr:0,   tpe:2135,    virBanque:0,    chqBanque:0,      espRecup:0,      notes:'' },
+    { id:'day-2026-05-12', date:'2026-05-12', especes:84.5,   carte:1032.3,  virements:0,     cheque:0,   tr:18,  tpe:1032.3,  virBanque:0,    chqBanque:0,      espRecup:84.5,   notes:'FDC : 200' },
+    { id:'day-2026-05-13', date:'2026-05-13', especes:24.1,   carte:1342.8,  virements:0,     cheque:0,   tr:0,   tpe:1342.8,  virBanque:597.2,chqBanque:0,      espRecup:27.1,   notes:'' },
+    { id:'day-2026-05-14', date:'2026-05-14', especes:105.1,  carte:782.3,   virements:0,     cheque:0,   tr:0,   tpe:782.3,   virBanque:0,    chqBanque:0,      espRecup:105.1,  notes:'' },
+    { id:'day-2026-05-15', date:'2026-05-15', especes:104.7,  carte:904,     virements:0,     cheque:70,  tr:0,   tpe:904,     virBanque:0,    chqBanque:0,      espRecup:104.7,  notes:'' },
+    { id:'day-2026-05-16', date:'2026-05-16', especes:246,    carte:2483.5,  virements:0,     cheque:0,   tr:0,   tpe:2483.5,  virBanque:0,    chqBanque:0,      espRecup:246,    notes:'' },
+    { id:'day-2026-05-19', date:'2026-05-19', especes:38.9,   carte:2130.1,  virements:0,     cheque:50,  tr:0,   tpe:2105.1,  virBanque:0,    chqBanque:0,      espRecup:33.7,   notes:'' },
+    { id:'day-2026-05-20', date:'2026-05-20', especes:151.1,  carte:2270.3,  virements:0,     cheque:0,   tr:9.5, tpe:2270.3,  virBanque:0,    chqBanque:0,      espRecup:151.1,  notes:'' },
+    { id:'day-2026-05-21', date:'2026-05-21', especes:180.9,  carte:2444.3,  virements:0,     cheque:0,   tr:0,   tpe:2463.1,  virBanque:0,    chqBanque:0,      espRecup:168.1,  notes:'' },
+    { id:'day-2026-05-22', date:'2026-05-22', especes:78.91,  carte:3081.49, virements:0,     cheque:0,   tr:0,   tpe:3042.49, virBanque:0,    chqBanque:0,      espRecup:65.92,  notes:'' },
+    { id:'day-2026-05-23', date:'2026-05-23', especes:67.6,   carte:732.8,   virements:0,     cheque:0,   tr:0,   tpe:732.8,   virBanque:0,    chqBanque:0,      espRecup:67.6,   notes:'' },
+    { id:'day-2026-05-26', date:'2026-05-26', especes:95.6,   carte:1129,    virements:0,     cheque:0,   tr:0,   tpe:1128.2,  virBanque:0,    chqBanque:0,      espRecup:87.07,  notes:'' },
+    { id:'day-2026-05-27', date:'2026-05-27', especes:139.9,  carte:895.4,   virements:0,     cheque:0,   tr:0,   tpe:895.4,   virBanque:0,    chqBanque:0,      espRecup:139.9,  notes:'' },
+  ];
+
+  // Factures depuis l'Excel (charges fixes récurrentes)
+  const factures = [
+    // Janvier
+    {id:'f1', date:'2026-01-01', fournisseur:'Prestation commerciale (FA0170)', categorie:'Services', mois:1, ht:4314.23, tva:862.85, ttc:5177.08, statut:'Payé', mode:'Virement', ref:'FA0170', type:'Récurrent'},
+    {id:'f2', date:'2026-01-01', fournisseur:'Société Générale', categorie:'Banque', mois:1, ht:36.93, tva:7.39, ttc:44.32, statut:'Payé', mode:'Prélèvement', ref:'Jazz Pro', type:'Récurrent'},
+    {id:'f3', date:'2026-01-01', fournisseur:'Chambre Industrie Hôtelière', categorie:'Adhésions', mois:1, ht:29, tva:0, ttc:29, statut:'Payé', mode:'Prélèvement', ref:'Adhésion mensuelle', type:'Récurrent'},
+    {id:'f4', date:'2026-01-01', fournisseur:'Loyer du local', categorie:'Loyer', mois:1, ht:2587.36, tva:0, ttc:2587.36, statut:'Payé', mode:'Virement', ref:'Appel trimestriel', type:'Récurrent'},
+    {id:'f5', date:'2026-01-02', fournisseur:'Salaires (coût employeur)', categorie:'Personnel', mois:1, ht:17500, tva:0, ttc:17500, statut:'Payé', mode:'Virement', ref:'Total nets + cotisations DSN', type:'Récurrent'},
+    {id:'f6', date:'2026-01-05', fournisseur:'Leasecom', categorie:'Abonnements', mois:1, ht:234.68, tva:46.93, ttc:281.61, statut:'Payé', mode:'Prélèvement', ref:'Logiciel de caisse', type:'Récurrent'},
+    {id:'f7', date:'2026-01-05', fournisseur:'Orange', categorie:'Internet/Télécom', mois:1, ht:47.17, tva:9.43, ttc:56.6, statut:'Payé', mode:'Prélèvement', ref:'Fibre pro', type:'Récurrent'},
+    {id:'f8', date:'2026-01-10', fournisseur:'SG — Prêt Fonds de commerce', categorie:'Prêts', mois:1, ht:3580.71, tva:0, ttc:3580.71, statut:'Payé', mode:'Prélèvement', ref:'N°223020101355', type:'Récurrent'},
+    {id:'f9', date:'2026-01-10', fournisseur:'FRALXR — Expert-comptable', categorie:'Services', mois:1, ht:755, tva:151, ttc:906, statut:'Payé', mode:'Prélèvement', ref:'Acompte mensuel', type:'Récurrent'},
+    {id:'f10', date:'2026-01-10', fournisseur:'SG — Prêt Travaux', categorie:'Prêts', mois:1, ht:467.86, tva:0, ttc:467.86, statut:'Payé', mode:'Prélèvement', ref:'N°222203101411 (fin 10/2026)', type:'Récurrent'},
+    {id:'f11', date:'2026-01-10', fournisseur:'Zenchef', categorie:'Abonnements', mois:1, ht:188, tva:37.6, ttc:225.6, statut:'Payé', mode:'Prélèvement', ref:'Réservations en ligne', type:'Récurrent'},
+    {id:'f12', date:'2026-01-10', fournisseur:'SACEM', categorie:'Droits d\'auteur', mois:1, ht:129.85, tva:0, ttc:129.85, statut:'Payé', mode:'Prélèvement', ref:'Droits musique', type:'Récurrent'},
+    {id:'f13', date:'2026-01-15', fournisseur:'Engie — Électricité', categorie:'Énergie', mois:1, ht:496.77, tva:99.35, ttc:596.12, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f14', date:'2026-01-15', fournisseur:'Engie — Gaz', categorie:'Énergie', mois:1, ht:88.65, tva:17.73, ttc:106.38, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f15', date:'2026-01-15', fournisseur:'GAN Assurances', categorie:'Assurances', mois:1, ht:270.94, tva:0, ttc:270.94, statut:'Payé', mode:'Prélèvement', ref:'Multirisque / RC pro', type:'Récurrent'},
+    {id:'f16', date:'2026-01-15', fournisseur:'Monetia — Loyer TPE', categorie:'Abonnements', mois:1, ht:20.93, tva:4.19, ttc:25.12, statut:'Payé', mode:'Prélèvement', ref:'Néo IP terminal paiement', type:'Récurrent'},
+    // Février (charges identiques)
+    {id:'f17', date:'2026-02-01', fournisseur:'Prestation commerciale (FA0170)', categorie:'Services', mois:2, ht:4314.23, tva:862.85, ttc:5177.08, statut:'Payé', mode:'Virement', ref:'FA0170', type:'Récurrent'},
+    {id:'f18', date:'2026-02-02', fournisseur:'Salaires (coût employeur)', categorie:'Personnel', mois:2, ht:17500, tva:0, ttc:17500, statut:'Payé', mode:'Virement', ref:'', type:'Récurrent'},
+    {id:'f19', date:'2026-02-05', fournisseur:'Leasecom', categorie:'Abonnements', mois:2, ht:234.68, tva:46.93, ttc:281.61, statut:'Payé', mode:'Prélèvement', ref:'Logiciel de caisse', type:'Récurrent'},
+    {id:'f20', date:'2026-02-05', fournisseur:'Orange', categorie:'Internet/Télécom', mois:2, ht:47.17, tva:9.43, ttc:56.6, statut:'Payé', mode:'Prélèvement', ref:'Fibre pro', type:'Récurrent'},
+    {id:'f21', date:'2026-02-10', fournisseur:'SG — Prêt Fonds de commerce', categorie:'Prêts', mois:2, ht:3580.71, tva:0, ttc:3580.71, statut:'Payé', mode:'Prélèvement', ref:'N°223020101355', type:'Récurrent'},
+    {id:'f22', date:'2026-02-10', fournisseur:'FRALXR — Expert-comptable', categorie:'Services', mois:2, ht:755, tva:151, ttc:906, statut:'Payé', mode:'Prélèvement', ref:'Acompte mensuel', type:'Récurrent'},
+    {id:'f23', date:'2026-02-10', fournisseur:'SG — Prêt Travaux', categorie:'Prêts', mois:2, ht:467.86, tva:0, ttc:467.86, statut:'Payé', mode:'Prélèvement', ref:'N°222203101411', type:'Récurrent'},
+    {id:'f24', date:'2026-02-10', fournisseur:'Zenchef', categorie:'Abonnements', mois:2, ht:188, tva:37.6, ttc:225.6, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f25', date:'2026-02-10', fournisseur:'SACEM', categorie:'Droits d\'auteur', mois:2, ht:129.85, tva:0, ttc:129.85, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f26', date:'2026-02-15', fournisseur:'Engie — Électricité', categorie:'Énergie', mois:2, ht:496.77, tva:99.35, ttc:596.12, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f27', date:'2026-02-15', fournisseur:'Engie — Gaz', categorie:'Énergie', mois:2, ht:88.65, tva:17.73, ttc:106.38, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f28', date:'2026-02-15', fournisseur:'GAN Assurances', categorie:'Assurances', mois:2, ht:270.94, tva:0, ttc:270.94, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f29', date:'2026-02-15', fournisseur:'Monetia — Loyer TPE', categorie:'Abonnements', mois:2, ht:20.93, tva:4.19, ttc:25.12, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f30', date:'2026-02-01', fournisseur:'Chambre Industrie Hôtelière', categorie:'Adhésions', mois:2, ht:29, tva:0, ttc:29, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    // Mars
+    {id:'f31', date:'2026-03-01', fournisseur:'Prestation commerciale (FA0170)', categorie:'Services', mois:3, ht:4314.23, tva:862.85, ttc:5177.08, statut:'Payé', mode:'Virement', ref:'FA0170', type:'Récurrent'},
+    {id:'f32', date:'2026-03-02', fournisseur:'Salaires (coût employeur)', categorie:'Personnel', mois:3, ht:17500, tva:0, ttc:17500, statut:'Payé', mode:'Virement', ref:'', type:'Récurrent'},
+    {id:'f33', date:'2026-03-10', fournisseur:'SG — Prêt Fonds de commerce', categorie:'Prêts', mois:3, ht:3580.71, tva:0, ttc:3580.71, statut:'Payé', mode:'Prélèvement', ref:'N°223020101355', type:'Récurrent'},
+    {id:'f34', date:'2026-03-10', fournisseur:'FRALXR — Expert-comptable', categorie:'Services', mois:3, ht:755, tva:151, ttc:906, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f35', date:'2026-03-10', fournisseur:'SG — Prêt Travaux', categorie:'Prêts', mois:3, ht:467.86, tva:0, ttc:467.86, statut:'Payé', mode:'Prélèvement', ref:'N°222203101411', type:'Récurrent'},
+    {id:'f36', date:'2026-03-10', fournisseur:'Zenchef', categorie:'Abonnements', mois:3, ht:188, tva:37.6, ttc:225.6, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f37', date:'2026-03-15', fournisseur:'Engie — Électricité', categorie:'Énergie', mois:3, ht:496.77, tva:99.35, ttc:596.12, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f38', date:'2026-03-15', fournisseur:'Engie — Gaz', categorie:'Énergie', mois:3, ht:88.65, tva:17.73, ttc:106.38, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f39', date:'2026-03-15', fournisseur:'GAN Assurances', categorie:'Assurances', mois:3, ht:270.94, tva:0, ttc:270.94, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    // Avril
+    {id:'f40', date:'2026-04-01', fournisseur:'Prestation commerciale (FA0170)', categorie:'Services', mois:4, ht:4314.23, tva:862.85, ttc:5177.08, statut:'Payé', mode:'Virement', ref:'FA0170', type:'Récurrent'},
+    {id:'f41', date:'2026-04-01', fournisseur:'Loyer du local', categorie:'Loyer', mois:4, ht:2587.36, tva:0, ttc:2587.36, statut:'Payé', mode:'Virement', ref:'Trimestriel', type:'Récurrent'},
+    {id:'f42', date:'2026-04-02', fournisseur:'Salaires (coût employeur)', categorie:'Personnel', mois:4, ht:17500, tva:0, ttc:17500, statut:'Payé', mode:'Virement', ref:'', type:'Récurrent'},
+    {id:'f43', date:'2026-04-10', fournisseur:'SG — Prêt Fonds de commerce', categorie:'Prêts', mois:4, ht:3580.71, tva:0, ttc:3580.71, statut:'Payé', mode:'Prélèvement', ref:'N°223020101355', type:'Récurrent'},
+    {id:'f44', date:'2026-04-10', fournisseur:'FRALXR — Expert-comptable', categorie:'Services', mois:4, ht:755, tva:151, ttc:906, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f45', date:'2026-04-10', fournisseur:'SG — Prêt Travaux', categorie:'Prêts', mois:4, ht:467.86, tva:0, ttc:467.86, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f46', date:'2026-04-15', fournisseur:'GAN Assurances', categorie:'Assurances', mois:4, ht:270.94, tva:0, ttc:270.94, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    // Mai
+    {id:'f47', date:'2026-05-01', fournisseur:'Prestation commerciale (FA0170)', categorie:'Services', mois:5, ht:4314.23, tva:862.85, ttc:5177.08, statut:'Payé', mode:'Virement', ref:'FA0170', type:'Récurrent'},
+    {id:'f48', date:'2026-05-02', fournisseur:'Salaires (coût employeur)', categorie:'Personnel', mois:5, ht:17500, tva:0, ttc:17500, statut:'Payé', mode:'Virement', ref:'', type:'Récurrent'},
+    {id:'f49', date:'2026-05-01', fournisseur:'Légumes & Produits frais', categorie:'Achats matières', mois:5, ht:5827.41, tva:1165.48, ttc:6992.89, statut:'Payé', mode:'Virement', ref:'Mai 2026', type:'Ponctuel'},
+    {id:'f50', date:'2026-05-10', fournisseur:'SG — Prêt Fonds de commerce', categorie:'Prêts', mois:5, ht:3580.71, tva:0, ttc:3580.71, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    {id:'f51', date:'2026-05-10', fournisseur:'FRALXR — Expert-comptable', categorie:'Services', mois:5, ht:755, tva:151, ttc:906, statut:'Payé', mode:'Prélèvement', ref:'', type:'Récurrent'},
+    // Juin
+    {id:'f52', date:'2026-06-01', fournisseur:'Prestation commerciale (FA0170)', categorie:'Services', mois:6, ht:4314.23, tva:862.85, ttc:5177.08, statut:'Payé', mode:'Virement', ref:'FA0170', type:'Récurrent'},
+    {id:'f53', date:'2026-06-01', fournisseur:'Loyer du local', categorie:'Loyer', mois:6, ht:2587.36, tva:0, ttc:2587.36, statut:'Payé', mode:'Virement', ref:'Trimestriel', type:'Récurrent'},
+    {id:'f54', date:'2026-06-02', fournisseur:'Salaires (coût employeur)', categorie:'Personnel', mois:6, ht:17500, tva:0, ttc:17500, statut:'Payé', mode:'Virement', ref:'', type:'Récurrent'},
+    {id:'f55', date:'2026-06-01', fournisseur:'Achats matières juin', categorie:'Achats matières', mois:6, ht:3689.48, tva:737.9, ttc:4427.38, statut:'Payé', mode:'Virement', ref:'Juin 2026', type:'Ponctuel'},
+    {id:'f56', date:'2026-06-01', fournisseur:'Autres charges variables', categorie:'Autre', mois:6, ht:402.5, tva:80.5, ttc:483, statut:'Payé', mode:'Virement', ref:'Juin 2026', type:'Ponctuel'},
+    {id:'f57', date:'2026-07-01', fournisseur:'Autres charges variables', categorie:'Autre', mois:7, ht:1000, tva:200, ttc:1200, statut:'En attente', mode:'Virement', ref:'Juil 2026', type:'Ponctuel'},
+  ];
+
+  setData('encaissements', encaissements);
+  setData('factures', factures);
+  localStorage.setItem('seeded-v3', '1');
+}
+
+// ============================================================
+// CALCULATIONS
+// ============================================================
+
+const CHARGES_FIXES = [
+  { poste: 'Salaires (coût employeur, 6 sal.)', montant: 17500, note: 'Estimation basée sur DSN avril' },
+  { poste: 'Prestation commerciale Erin (FA0170)', montant: 5177, note: 'Facture fournisseur récurrente' },
+  { poste: 'Prêt Fonds de commerce (N°223020101355)', montant: 3580.71, note: 'Échéance mensuelle, fin 10/08/2029' },
+  { poste: 'Expert-comptable FRALXR', montant: 906, note: 'Facturation mensuelle TTC' },
+  { poste: 'Loyer du local', montant: 862.45, note: '2 587,36 € trimestriel ÷ 3' },
+  { poste: 'Électricité + Gaz Engie', montant: 702.5, note: '596,12 + 106,38 TTC' },
+  { poste: 'Prêt Travaux (N°222203101411)', montant: 467.86, note: '⚠ Fin 10/10/2026' },
+  { poste: 'Leasecom (logiciel de caisse)', montant: 281.61, note: 'Mensuel' },
+  { poste: 'GAN Assurances', montant: 270.94, note: 'Multirisque / RC pro' },
+  { poste: 'Zenchef (réservations en ligne)', montant: 225.6, note: 'Mensuel' },
+  { poste: 'SACEM (droits d\'auteur musique)', montant: 129.85, note: 'Mensuel confirmé' },
+  { poste: 'Eau', montant: 116.09, note: '696,52 € × 2 factures/an ÷ 12' },
+  { poste: 'Orange Fibre (internet)', montant: 56.6, note: 'Mensuel' },
+  { poste: 'SPRE (droits artistes-interprètes)', montant: 50, note: 'Estimation' },
+  { poste: 'Jazz Pro (abonnement bancaire SG)', montant: 44.32, note: 'Mensuel' },
+  { poste: 'Chambre de l\'Industrie Hôtelière', montant: 29, note: 'Adhésion mensuelle' },
+  { poste: 'Loyer TPE Monetia Néo IP', montant: 25.12, note: 'Terminal de paiement' },
+];
+
+function getChargesFixesTotal() {
+  return CHARGES_FIXES.reduce((s, c) => s + c.montant, 0);
+}
+
+function getCA() {
+  return getData('encaissements').reduce((s, e) => s + caJour(e), 0);
+}
+
+function caJour(e) {
+  const totalCaisse = (e.especes||0)+(e.carte||0)+(e.virements||0)+(e.cheque||0)+(e.tr||0);
+  return totalCaisse + (e.virBanque||0) + (e.chqBanque||0);
+}
+
+function getChargesVariables() {
+  // Charges variables = Achats matières depuis les factures
+  return getData('factures').filter(f => f.categorie === 'Achats matières').reduce((s, f) => s + f.ttc, 0);
+}
+
+function fmt(n) {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+}
+
+function fmtPct(n) {
+  if (!n || isNaN(n)) return '—';
+  return (n * 100).toFixed(1) + '%';
+}
+
+// ============================================================
+// PAGE ROUTING
+// ============================================================
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const idx = ['dashboard','encaissements','factures','synthese','pointmort'].indexOf(name);
+  document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'encaissements') renderEncaissementsPage();
+  if (name === 'factures') renderFacturesPage();
+  if (name === 'synthese') renderSynthese();
+  if (name === 'pointmort') renderPointMort();
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+
+function openModal(id) {
+  if (id === 'modal-encaissement') {
+    document.getElementById('enc-date').value = new Date().toISOString().split('T')[0];
+    ['especes','carte','virements','cheque','tr','tpe','vir-banque','chq-banque','esp-recup'].forEach(f => {
+      document.getElementById('enc-' + f).value = '';
+    });
+    document.getElementById('enc-notes').value = '';
+    calcEncaissement();
+  }
+  if (id === 'modal-facture') {
+    document.getElementById('form-facture').reset();
+    document.getElementById('fac-date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('fac-mois').value = new Date().getMonth() + 1;
+    document.getElementById('fac-ttc-calc').textContent = '0,00 €';
+  }
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+});
+
+// ============================================================
+// ENCAISSEMENT FORM
+// ============================================================
+
+function v(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function calcEncaissement() {
+  const totalCaisse = v('enc-especes') + v('enc-carte') + v('enc-virements') + v('enc-cheque') + v('enc-tr');
+  const caJourVal = totalCaisse + v('enc-vir-banque') + v('enc-chq-banque');
+  document.getElementById('enc-total-caisse').textContent = fmt(totalCaisse);
+  document.getElementById('enc-ca-jour').textContent = fmt(caJourVal);
+
+  const tpe = v('enc-tpe');
+  const carte = v('enc-carte');
+  const ecart = Math.abs(tpe - carte);
+  const warn = document.getElementById('enc-ecart-warning');
+  const ok = document.getElementById('enc-ecart-ok');
+  if (tpe > 0 || carte > 0) {
+    if (ecart > 1) {
+      warn.style.display = 'block';
+      warn.textContent = `⚠ Écart TPE/Carte : ${fmt(ecart)} — à vérifier avec les tickets de télécollecte`;
+      ok.style.display = 'none';
+    } else {
+      ok.style.display = 'block';
+      ok.textContent = `✓ Écart TPE/Carte : ${fmt(ecart)} — OK`;
+      warn.style.display = 'none';
+    }
+  } else {
+    warn.style.display = 'none';
+    ok.style.display = 'none';
+  }
+}
+
+function saveEncaissement(e) {
+  e.preventDefault();
+  const enc = {
+    id: Date.now().toString(),
+    date: document.getElementById('enc-date').value,
+    especes: v('enc-especes'),
+    carte: v('enc-carte'),
+    virements: v('enc-virements'),
+    cheque: v('enc-cheque'),
+    tr: v('enc-tr'),
+    tpe: v('enc-tpe'),
+    virBanque: v('enc-vir-banque'),
+    chqBanque: v('enc-chq-banque'),
+    espRecup: v('enc-esp-recup'),
+    notes: document.getElementById('enc-notes').value,
+  };
+  const list = getData('encaissements');
+  list.push(enc);
+  setData('encaissements', list);
+  closeModal('modal-encaissement');
+  renderDashboard();
+  if (document.getElementById('page-encaissements').classList.contains('active')) renderEncaissementsPage();
+  showToast('Encaissement enregistré');
+}
+
+// ============================================================
+// FACTURE FORM
+// ============================================================
+
+function calcFacture() {
+  const ht = parseFloat(document.getElementById('fac-ht').value) || 0;
+  const tva = parseFloat(document.getElementById('fac-tva').value) || 0;
+  document.getElementById('fac-ttc-calc').textContent = fmt(ht + tva);
+}
+
+function saveFacture(e) {
+  e.preventDefault();
+  const ht = parseFloat(document.getElementById('fac-ht').value) || 0;
+  const tva = parseFloat(document.getElementById('fac-tva').value) || 0;
+  const fac = {
+    id: Date.now().toString(),
+    date: document.getElementById('fac-date').value,
+    fournisseur: document.getElementById('fac-fournisseur').value,
+    categorie: document.getElementById('fac-categorie').value,
+    mois: parseInt(document.getElementById('fac-mois').value),
+    ht,
+    tva,
+    ttc: ht + tva,
+    statut: document.getElementById('fac-statut').value,
+    mode: document.getElementById('fac-mode').value,
+    ref: document.getElementById('fac-ref').value,
+    type: document.getElementById('fac-type').value,
+  };
+  const list = getData('factures');
+  list.push(fac);
+  setData('factures', list);
+  closeModal('modal-facture');
+  if (document.getElementById('page-factures').classList.contains('active')) renderFacturesPage();
+  showToast('Facture enregistrée');
+}
+
+function deleteItem(key, id) {
+  if (!confirm('Supprimer cet élément ?')) return;
+  setData(key, getData(key).filter(x => x.id !== id));
+  if (key === 'encaissements') renderEncaissementsPage();
+  if (key === 'factures') renderFacturesPage();
+  renderDashboard();
+}
+
+// ============================================================
+// RENDER DASHBOARD
+// ============================================================
+
+function renderDashboard() {
+  const now          = new Date();
+  const curMonth     = now.getMonth() + 1;
+  const curYear      = 2026;
+  const encaissements = getData('encaissements');
+  const factures      = getData('factures');
+
+  const tauxMatiere  = parseFloat(localStorage.getItem('pm-taux-matiere') || '30') / 100;
+  const pmMensuel    = getChargesFixesTotal() / (1 - tauxMatiere);
+  const pmAnnuel     = pmMensuel * 12;
+  const objAnnuel    = 100000;
+
+  // CA cumulé
+  const caCumul      = encaissements.reduce((s,e) => s + caJour(e), 0);
+  const chargesTotal = factures.reduce((s,f) => s + f.ttc, 0);
+  const margeNette   = caCumul - chargesTotal;
+
+  // CA mois en cours
+  const encMois      = encaissements.filter(e => new Date(e.date).getMonth()+1 === curMonth);
+  const caMois       = encMois.reduce((s,e) => s + caJour(e), 0);
+  const joursTravail = encMois.filter(e => caJour(e) > 0).length;
+  const caMoyenJour  = joursTravail > 0 ? caMois / joursTravail : 0;
+  const resteaPM     = Math.max(pmMensuel - caMois, 0);
+  const pctPMMois    = pmMensuel > 0 ? Math.min(caMois / pmMensuel, 1) : 0;
+
+  // CA mois précédent
+  const prevMonth    = curMonth === 1 ? 12 : curMonth - 1;
+  const caPrevMois   = encaissements.filter(e => new Date(e.date).getMonth()+1 === prevMonth)
+                         .reduce((s,e) => s + caJour(e), 0);
+  const tendance     = caPrevMois > 0 ? ((caMois - caPrevMois) / caPrevMois) * 100 : null;
+
+  // Dernier jour saisi
+  const dernierJour  = [...encaissements].filter(e => caJour(e) > 0)
+                         .sort((a,b) => b.date.localeCompare(a.date))[0];
+
+  // Date en français
+  document.getElementById('db-date').textContent =
+    now.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  // ---- ALERTE CONTEXTUELLE ----
+  const alertEl = document.getElementById('dashboard-alert');
+  const pctPMAnnuel = caCumul / pmAnnuel;
+  if (caMois > 0 && caMois < pmMensuel * 0.5) {
+    alertEl.innerHTML = `<div class="alert alert-danger" style="margin-bottom:16px">Le CA de ${MONTHS[curMonth-1]} (${fmt(caMois)}) est à moins de 50% du point mort mensuel. Il manque ${fmt(resteaPM)} pour atteindre le seuil.</div>`;
+  } else if (caMois > 0 && caMois < pmMensuel) {
+    alertEl.innerHTML = `<div class="alert alert-warning" style="margin-bottom:16px">Il reste ${fmt(resteaPM)} à réaliser ce mois pour atteindre le point mort (${fmt(pmMensuel)}).</div>`;
+  } else if (caMois >= pmMensuel) {
+    alertEl.innerHTML = `<div class="alert alert-success" style="margin-bottom:16px">Point mort de ${MONTHS[curMonth-1]} atteint ! CA ${fmt(caMois)} / Seuil ${fmt(pmMensuel)}.</div>`;
+  } else {
+    alertEl.innerHTML = '';
+  }
+
+  // ---- KPI ROW 1 : CA ----
+  const kpiCard = (title, value, sub, pct, pctLabel, color='var(--rouge)') => `
+    <div class="card">
+      <div class="card-title">${title}</div>
+      <div class="card-value" style="color:${color};font-size:1.7rem">${value}</div>
+      <div class="card-sub" style="margin-bottom:6px">${sub}</div>
+      ${pct !== null ? `<div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(pct*100,100)}%;background:${color}"></div></div>
+      <div style="font-size:0.72rem;color:var(--text2);margin-top:3px">${pctLabel}</div>` : ''}
+    </div>`;
+
+  document.getElementById('kpi-row1').innerHTML =
+    kpiCard('CA cumulé 2026', fmt(caCumul),
+      `Objectif annuel : ${fmt(objAnnuel)}`,
+      caCumul/objAnnuel, `${(caCumul/objAnnuel*100).toFixed(1)}% de l'objectif annuel`) +
+
+    kpiCard(`CA — ${MONTHS[curMonth-1]}`, fmt(caMois),
+      `Point mort mensuel : ${fmt(pmMensuel)}`,
+      pctPMMois, `${(pctPMMois*100).toFixed(1)}% du point mort mensuel`,
+      caMois >= pmMensuel ? 'var(--rouge)' : 'var(--rouge-light)') +
+
+    kpiCard('CA moyen / jour travaillé', joursTravail > 0 ? fmt(caMoyenJour) : '—',
+      `${joursTravail} jour${joursTravail>1?'s':''} travaillé${joursTravail>1?'s':''} ce mois`,
+      null, '') +
+
+    kpiCard('Dernier jour saisi', dernierJour ? fmt(caJour(dernierJour)) : '—',
+      dernierJour ? new Date(dernierJour.date).toLocaleDateString('fr-FR', {weekday:'short',day:'numeric',month:'short'}) : 'Aucun encaissement',
+      null, '');
+
+  // ---- KPI ROW 2 : PILOTAGE ----
+  const kpiCard2 = (title, value, sub, color='var(--text)') => `
+    <div class="card" style="background:var(--bg2)">
+      <div class="card-title">${title}</div>
+      <div style="font-size:1.3rem;font-weight:700;color:${color};margin:4px 0">${value}</div>
+      <div class="card-sub">${sub}</div>
+    </div>`;
+
+  const tendanceTxt = tendance === null ? '—' :
+    (tendance >= 0 ? `+${tendance.toFixed(1)}%` : `${tendance.toFixed(1)}%`);
+  const tendanceColor = tendance === null ? 'var(--text2)' : tendance >= 0 ? 'var(--rouge)' : 'var(--rouge-light)';
+
+  const moisActifs = MONTHS.map((_,i) =>
+    encaissements.filter(e => new Date(e.date).getMonth()===i).reduce((s,e)=>s+caJour(e),0)
+  ).filter(ca => ca > 0);
+  const caMoyenMois = moisActifs.length > 0 ? moisActifs.reduce((a,b)=>a+b,0)/moisActifs.length : 0;
+  const pctPMAn = (pctPMAnnuel*100).toFixed(1) + '%';
+
+  document.getElementById('kpi-row2').innerHTML =
+    kpiCard2('Reste à faire (point mort mois)', resteaPM > 0 ? fmt(resteaPM) : 'Atteint',
+      resteaPM > 0 ? `Sur ${fmt(pmMensuel)} requis` : `Dépassé de ${fmt(caMois-pmMensuel)}`,
+      resteaPM > 0 ? 'var(--rouge-light)' : 'var(--rouge)') +
+
+    kpiCard2('Marge nette cumulée', fmt(margeNette),
+      margeNette >= 0 ? 'Résultat bénéficiaire' : 'Résultat déficitaire',
+      margeNette >= 0 ? 'var(--rouge)' : 'var(--rouge-light)') +
+
+    kpiCard2(`Tendance vs ${MONTHS[prevMonth-1]}`, tendanceTxt,
+      caPrevMois > 0 ? `${MONTHS[prevMonth-1]} : ${fmt(caPrevMois)}` : 'Pas de données mois précédent',
+      tendanceColor) +
+
+    kpiCard2('% Point mort annuel', pctPMAn,
+      `${fmt(caCumul)} / ${fmt(pmAnnuel)}`,
+      pctPMAnnuel >= 1 ? 'var(--rouge)' : 'var(--rouge-light)');
+
+  // ---- GRAPHIQUE ----
+  const caByMonth = new Array(12).fill(0);
+  encaissements.forEach(e => { caByMonth[new Date(e.date).getMonth()] += caJour(e); });
+  const maxCA = Math.max(...caByMonth, pmMensuel, 1);
+  const chartEl = document.getElementById('chart-ca');
+  chartEl.innerHTML = `
+    <div style="position:relative">
+      <div style="display:flex;align-items:flex-end;gap:4px;height:150px;padding-bottom:20px">
+        ${caByMonth.map((ca,i) => {
+          const isCurrentMonth = (i+1) === curMonth;
+          const h = Math.max(ca/maxCA*130, ca>0?3:0);
+          return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative" title="${MONTHS[i]}: ${fmt(ca)}">
+            <div style="width:100%;background:${ca>=pmMensuel?'var(--rouge)':ca>0?'rgba(108,21,30,0.45)':'rgba(108,21,30,0.08)'};height:${h}px;border-radius:3px 3px 0 0;transition:height 0.4s;${isCurrentMonth?'outline:2px solid var(--rouge);outline-offset:2px':''}"></div>
+            <span style="position:absolute;bottom:0;font-size:0.58rem;color:var(--text2)">${MONTHS[i].substring(0,3)}</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="font-size:0.72rem;color:var(--text2);margin-top:4px;display:flex;gap:16px;flex-wrap:wrap">
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--rouge);border-radius:2px;margin-right:4px"></span>Au-dessus du point mort</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:rgba(108,21,30,0.45);border-radius:2px;margin-right:4px"></span>En dessous du point mort</span>
+      </div>
+    </div>`;
+
+  // ---- ACTIVITÉ RÉCENTE ----
+  const recent = [...encaissements].filter(e => !e._seeded && caJour(e) > 0)
+    .sort((a,b) => b.date.localeCompare(a.date)).slice(0,6);
+  const recentEl = document.getElementById('recent-encaissements');
+  if (recent.length === 0) {
+    recentEl.innerHTML = '<div style="text-align:center;color:var(--text3);padding:24px">Aucun encaissement saisi</div>';
+  } else {
+    recentEl.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:0.83rem">
+      <thead><tr>
+        <th style="padding:6px 8px;text-align:left;color:var(--text2);font-weight:600;font-size:0.7rem;text-transform:uppercase;border-bottom:1px solid var(--border)">Date</th>
+        <th style="padding:6px 8px;text-align:right;color:var(--text2);font-weight:600;font-size:0.7rem;text-transform:uppercase;border-bottom:1px solid var(--border)">CA</th>
+        <th style="padding:6px 8px;text-align:right;color:var(--text2);font-weight:600;font-size:0.7rem;text-transform:uppercase;border-bottom:1px solid var(--border)">vs PM/jour</th>
+        <th style="padding:6px 8px;text-align:left;color:var(--text2);font-weight:600;font-size:0.7rem;text-transform:uppercase;border-bottom:1px solid var(--border)">Notes</th>
+      </tr></thead>
+      <tbody>${recent.map(e => {
+        const ca = caJour(e);
+        const pmJour = pmMensuel / 26;
+        const diff = ca - pmJour;
+        return `<tr style="border-bottom:1px solid var(--border)">
+          <td style="padding:7px 8px">${new Date(e.date).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</td>
+          <td style="padding:7px 8px;text-align:right;font-weight:600;color:var(--rouge)">${fmt(ca)}</td>
+          <td style="padding:7px 8px;text-align:right;font-size:0.78rem;color:${diff>=0?'var(--rouge)':'var(--rouge-light)'}">${diff>=0?'+':''}${fmt(diff)}</td>
+          <td style="padding:7px 8px;font-style:italic;color:var(--text2);font-size:0.78rem">${e.notes||''}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+  }
+}
+
+// ============================================================
+// RENDER ENCAISSEMENTS PAGE
+// ============================================================
+
+const JOURS = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+const CLOSED_DAYS = [0, 1]; // Dimanche=0, Lundi=1
+
+function renderEncaissementsPage() {
+  const select = document.getElementById('enc-filter-mois');
+  const currentVal = select.value;
+  select.innerHTML = '<option value="">Tous les mois</option>' +
+    MONTHS.map((m, i) => `<option value="${i+1}" ${currentVal == i+1 ? 'selected' : ''}>${m}</option>`).join('');
+
+  const allEnc = getData('encaissements');
+  const tbody  = document.getElementById('enc-table-body');
+  const tfoot  = document.getElementById('enc-table-foot');
+
+  if (!currentVal) {
+    // Vue globale : toutes les lignes existantes
+    let list = allEnc.sort((a,b) => b.date.localeCompare(a.date));
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;color:var(--text3);padding:32px">Sélectionnez un mois pour voir tous les jours</td></tr>';
+      tfoot.innerHTML = '';
+      return;
+    }
+    tbody.innerHTML = list.map(e => encRow(e, false)).join('');
+    renderTotals(list, tfoot);
+    return;
+  }
+
+  // Vue mensuelle : tous les jours du mois, même vides
+  const year = 2026;
+  const month = parseInt(currentVal); // 1-12
+  const daysInMonth = new Date(year, month, 0).getDate();
+
+  // Index des enregistrements existants par date
+  const byDate = {};
+  allEnc.forEach(e => { byDate[e.date] = e; });
+
+  const rows = [];
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dow = new Date(dateStr).getDay(); // 0=dim, 1=lun...
+    const isClosed = CLOSED_DAYS.includes(dow);
+    const e = byDate[dateStr] || { id: 'day-'+dateStr, date: dateStr, _empty: true };
+    rows.push({ e, dow, isClosed });
+  }
+
+  tbody.innerHTML = rows.map(({ e, dow, isClosed }) => encRow(e, isClosed, dow)).join('');
+  renderTotals(allEnc.filter(e => new Date(e.date).getMonth()+1 == month), tfoot);
+}
+
+function renderTotals(list, tfoot) {
+  const totals = list.reduce((acc, e) => {
+    acc.especes   += e.especes   || 0;
+    acc.carte     += e.carte     || 0;
+    acc.virements += e.virements || 0;
+    acc.cheque    += e.cheque    || 0;
+    acc.tr        += e.tr        || 0;
+    acc.tpe       += e.tpe       || 0;
+    acc.virBanque += e.virBanque || 0;
+    acc.chqBanque += e.chqBanque || 0;
+    acc.espRecup  += e.espRecup  || 0;
+    acc.ecartTpe  += (e.tpe||0) - (e.carte||0);
+    acc.ca        += caJour(e);
+    return acc;
+  }, {especes:0,carte:0,virements:0,cheque:0,tr:0,tpe:0,virBanque:0,chqBanque:0,espRecup:0,ecartTpe:0,ca:0});
+  const tc = totals.especes+totals.carte+totals.virements+totals.cheque+totals.tr;
+  tfoot.innerHTML = `<tr>
+    <td colspan="2" style="text-align:left;padding:8px;font-weight:700">TOTAUX</td>
+    <td>${fmtN(totals.especes)}</td>
+    <td>${fmtN(totals.carte)}</td>
+    <td>${fmtN(totals.virements)}</td>
+    <td>${fmtN(totals.cheque)}</td>
+    <td>${fmtN(totals.tr)}</td>
+    <td>${fmtN(tc)}</td>
+    <td>${fmtN(totals.tpe)}</td>
+    <td style="color:${totals.ecartTpe < 0 ? 'var(--rouge-light)' : 'inherit'}">${fmtN(totals.ecartTpe)}</td>
+    <td>${fmtN(totals.virBanque)}</td>
+    <td>${fmtN(totals.chqBanque)}</td>
+    <td>${fmtN(totals.espRecup)}</td>
+    <td style="color:${totals.espRecup - totals.especes < 0 ? 'var(--rouge-light)' : 'inherit'}">${fmtN(totals.espRecup - totals.especes)}</td>
+    <td style="color:var(--rouge);font-weight:700">${fmtN(totals.ca)}</td>
+    <td></td>
+  </tr>`;
+}
+
+function fmtN(n) {
+  if (!n) return '—';
+  return n.toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function encRow(e, isClosed, dow) {
+  const totalCaisse = (e.especes||0)+(e.carte||0)+(e.virements||0)+(e.cheque||0)+(e.tr||0);
+  const ca = caJour(e);
+  const ecart = (e.tpe||0) - (e.carte||0);
+  const ecartAbs = Math.abs(ecart);
+  const ecartEsp  = (e.espRecup||0) - (e.especes||0);
+  const hasData   = !e._empty && (ca > 0 || totalCaisse > 0);
+  const ecartColor = !hasData ? '' : ecartAbs > 1 ? 'color:var(--rouge-light);background:rgba(126,26,36,0.12)' : 'color:var(--text2)';
+  const ecartSign  = ecart >= 0 ? '+' : '-';
+  const ecartVal   = !hasData ? '' : (ecartAbs > 1 ? ('! ' + ecartSign + fmtN(ecartAbs)) : (ecart === 0 ? '0' : (ecartSign + fmtN(ecartAbs))));
+
+  // Jour du mois + libellé (ex: "5 Jeu")
+  const dayNum  = new Date(e.date).getDate();
+  const dowLabel = dow !== undefined ? JOURS[dow] : '';
+  const rowStyle = isClosed ? 'background:rgba(108,21,30,0.03); color:var(--text3);' : '';
+  const closedNote = isClosed ? '<span style="font-size:0.7rem;color:var(--text3);font-style:italic"> Fermé</span>' : '';
+
+  const inp = (field, val, disabled) => {
+    if (disabled) return `<td class="calc" style="background:rgba(108,21,30,0.03)"></td>`;
+    const zero = !val || val === 0;
+    return `<td class="editable"><input
+      type="text" inputmode="decimal"
+      value="${val > 0 ? val : ''}"
+      placeholder=""
+      class="${zero ? 'zero' : ''}"
+      onblur="var _r=evalCell(this.value); this.value=_r>0?_r:''; this.className=_r>0?'':'zero'; updateEncField('${e.id}','${field}',_r,'${e.date}')"
+      onkeydown="if(event.key==='Enter'){this.blur()}"
+    ></td>`;
+  };
+
+  const semStyle = isClosed ? 'font-style:italic;color:var(--text3)' : 'color:var(--text2)';
+
+  return `<tr id="row-${e.id}" style="${rowStyle}">
+    <td class="date-cell" style="padding:4px 6px;font-size:0.9rem;font-weight:700;text-align:center">${dayNum}</td>
+    <td class="date-cell" style="padding:4px 4px;font-size:0.78rem;${semStyle}">${dowLabel}${isClosed ? '<br><span style="font-size:0.65rem">Fermé</span>' : ''}</td>
+    ${inp('especes',   e.especes,   isClosed)}
+    ${inp('carte',     e.carte,     isClosed)}
+    ${inp('virements', e.virements, isClosed)}
+    ${inp('cheque',    e.cheque,    isClosed)}
+    ${inp('tr',        e.tr,        isClosed)}
+    <td class="calc" id="tc-${e.id}">${totalCaisse > 0 ? fmtN(totalCaisse) : ''}</td>
+    ${inp('tpe', e.tpe, isClosed)}
+    <td class="calc" id="ec-${e.id}" style="${ecartColor}">${ecartVal}</td>
+    ${inp('virBanque', e.virBanque, isClosed)}
+    ${inp('chqBanque', e.chqBanque, isClosed)}
+    ${inp('espRecup',  e.espRecup,  isClosed)}
+    <td class="calc" id="ee-${e.id}" style="${ecartEsp < 0 ? 'color:var(--rouge-light)' : ecartEsp > 0 ? 'color:var(--rouge)' : ''}">${hasData ? fmtN(ecartEsp) : ''}</td>
+    <td class="calc ${ca > 0 ? 'ca-cell' : ''}" id="ca-${e.id}">${ca > 0 ? fmtN(ca) : ''}</td>
+    ${isClosed
+      ? `<td class="calc" style="background:rgba(108,21,30,0.03)"></td>`
+      : `<td class="editable notes-cell"><input type="text" value="${e.notes||''}" placeholder="" onchange="updateEncField('${e.id}','notes',this.value,'${e.date}')" style="text-align:left;font-style:italic;color:var(--text2)"></td>`
+    }
+  </tr>`;
+}
+
+function updateEncField(id, field, value, dateStr) {
+  const list = getData('encaissements');
+  let idx = list.findIndex(e => e.id === id);
+
+  // Ligne vide (jour sans données) : créer l'enregistrement à la première saisie
+  if (idx === -1) {
+    const newId = 'day-' + dateStr;
+    const newRec = { id: newId, date: dateStr, especes:0, carte:0, virements:0, cheque:0, tr:0, tpe:0, virBanque:0, chqBanque:0, espRecup:0, notes:'' };
+    list.push(newRec);
+    idx = list.length - 1;
+    // Mettre à jour les attributs onchange de la ligne pour utiliser le nouvel id
+    const row = document.getElementById('row-' + id);
+    if (row) {
+      row.id = 'row-' + newId;
+      row.querySelectorAll('input').forEach(inp => {
+        inp.setAttribute('onchange', inp.getAttribute('onchange').replace(id, newId));
+      });
+      ['tc-','ec-','ca-'].forEach(pfx => {
+        const el = document.getElementById(pfx + id);
+        if (el) el.id = pfx + newId;
+      });
+    }
+    id = newId;
+  }
+
+  list[idx][field] = (field === 'date' || field === 'notes') ? value : evalCell(value);
+  setData('encaissements', list);
+
+  const e = list[idx];
+  const totalCaisse = (e.especes||0)+(e.carte||0)+(e.virements||0)+(e.cheque||0)+(e.tr||0);
+  const ca = caJour(e);
+  const ecartRaw  = (e.tpe||0) - (e.carte||0);
+  const ecartAbs  = Math.abs(ecartRaw);
+  const ecartSign = ecartRaw >= 0 ? '+' : '−';
+  const hasData   = ca > 0 || totalCaisse > 0;
+
+  const ecartEsp  = (e.espRecup||0) - (e.especes||0);
+  const tc   = document.getElementById('tc-'+id);
+  const ec   = document.getElementById('ec-'+id);
+  const ee   = document.getElementById('ee-'+id);
+  const caEl = document.getElementById('ca-'+id);
+  if (tc)   tc.textContent = totalCaisse > 0 ? fmtN(totalCaisse) : '';
+  const ecSign = ecartRaw >= 0 ? '+' : '-';
+  const ecVal  = !hasData ? '' : (ecartAbs > 1 ? ('! ' + ecSign + fmtN(ecartAbs)) : (ecartRaw === 0 ? '0' : (ecSign + fmtN(ecartAbs))));
+  if (ec)   { ec.textContent = ecVal; ec.style.color = hasData && ecartAbs > 1 ? 'var(--rouge-light)' : 'var(--text2)'; ec.style.background = hasData && ecartAbs > 1 ? 'rgba(126,26,36,0.12)' : ''; }
+  if (ee)   { ee.textContent = hasData ? fmtN(ecartEsp) : ''; ee.style.color = ecartEsp < 0 ? 'var(--rouge-light)' : ecartEsp > 0 ? 'var(--rouge)' : ''; }
+  if (caEl) { caEl.textContent = ca > 0 ? fmtN(ca) : ''; caEl.className = 'calc' + (ca > 0 ? ' ca-cell' : ''); }
+
+  if (document.getElementById('page-dashboard').classList.contains('active')) renderDashboard();
+}
+
+function evalCell(val) {
+  if (!val || val === '') return 0;
+  const s = String(val).trim().replace(/^=/, '').replace(/,/g, '.');
+  if (!/^[\d\s\+\-\*\/\.\(\)]+$/.test(s)) return parseFloat(s) || 0;
+  try { const r = Function('"use strict"; return (' + s + ')')(); return isFinite(r) ? Math.round(r * 100) / 100 : 0; }
+  catch { return parseFloat(s) || 0; }
+}
+
+function recalcRow(input) {
+  const row = input.closest('tr');
+  if (!row) return;
+  input.className = (!input.value || input.value === '0') ? 'zero' : '';
+}
+
+// ============================================================
+// RENDER FACTURES PAGE
+// ============================================================
+
+function renderFacturesPage() {
+  const search = document.getElementById('fac-search').value.toLowerCase();
+  const cat = document.getElementById('fac-filter-cat').value;
+  const statut = document.getElementById('fac-filter-statut').value;
+
+  // Populate categories filter
+  const factures = getData('factures');
+  const cats = [...new Set(factures.map(f => f.categorie))].sort();
+  const catSel = document.getElementById('fac-filter-cat');
+  const catVal = catSel.value;
+  catSel.innerHTML = '<option value="">Toutes catégories</option>' + cats.map(c => `<option value="${c}" ${catVal===c?'selected':''}>${c}</option>`).join('');
+
+  let list = factures.sort((a,b) => b.date.localeCompare(a.date));
+  if (search) list = list.filter(f => f.fournisseur.toLowerCase().includes(search) || (f.ref||'').toLowerCase().includes(search));
+  if (cat) list = list.filter(f => f.categorie === cat);
+  if (statut) list = list.filter(f => f.statut === statut);
+
+  const totalTTC = list.reduce((s, f) => s + f.ttc, 0);
+  const totalHT = list.reduce((s, f) => s + f.ht, 0);
+  document.getElementById('fac-total-ttc').textContent = fmt(totalTTC);
+  document.getElementById('fac-total-ht').textContent = fmt(totalHT);
+
+  const tbody = document.getElementById('fac-table-body');
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; color:var(--text3); padding:32px">Aucune facture</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(f => `<tr>
+    <td>${new Date(f.date).toLocaleDateString('fr-FR')}</td>
+    <td>${f.fournisseur}</td>
+    <td><span class="badge badge-blue">${f.categorie}</span></td>
+    <td>${MONTHS[f.mois-1]}</td>
+    <td class="amount">${fmt(f.ht)}</td>
+    <td class="amount" style="color:var(--text2)">${f.tva > 0 ? fmt(f.tva) : '—'}</td>
+    <td class="amount negative"><strong>${fmt(f.ttc)}</strong></td>
+    <td><span class="badge ${f.statut==='Payé'?'badge-green':f.statut==='En attente'?'badge-yellow':'badge-red'}">${f.statut}</span></td>
+    <td style="color:var(--text2)">${f.mode}</td>
+    <td style="color:var(--text2); font-size:0.8rem">${f.ref||''}</td>
+    <td><span class="badge ${f.type==='Récurrent'?'badge-blue':'badge-yellow'}">${f.type}</span></td>
+  </tr>`).join('');
+}
+
+// ============================================================
+// RENDER SYNTHESE
+// ============================================================
+
+function renderSynthese() {
+  const encaissements = getData('encaissements');
+  const factures      = getData('factures');
+  const objectifs     = JSON.parse(localStorage.getItem('objectifsMois') || '{}');
+  const tauxMatiere   = parseFloat(localStorage.getItem('pm-taux-matiere') || '30') / 100;
+  const pmMensuel     = getChargesFixesTotal() / (1 - tauxMatiere);
+
+  // ---- données par mois ----
+  const months = MONTHS.map((nom, i) => {
+    const m   = i + 1;
+    const enc = encaissements.filter(e => new Date(e.date).getMonth() + 1 === m);
+    const fac = factures.filter(f => f.mois === m);
+
+    const ca        = enc.reduce((s,e) => s + caJour(e), 0);
+    const especes   = enc.reduce((s,e) => s+(e.especes||0), 0);
+    const carte     = enc.reduce((s,e) => s+(e.carte||0), 0);
+    const virements = enc.reduce((s,e) => s+(e.virements||0), 0);
+    const cheques   = enc.reduce((s,e) => s+(e.cheque||0), 0);
+    const tr        = enc.reduce((s,e) => s+(e.tr||0), 0);
+    const virBque   = enc.reduce((s,e) => s+(e.virBanque||0), 0);
+    const chqBque   = enc.reduce((s,e) => s+(e.chqBanque||0), 0);
+    const espRecup  = enc.reduce((s,e) => s+(e.espRecup||0), 0);
+
+    const objectif    = objectifs[m] || 0;
+    const pctAtteint  = objectif > 0 ? ca / objectif : null;
+
+    const achatsMat   = fac.filter(f => f.categorie === 'Achats matières').reduce((s,f) => s+f.ttc, 0);
+    const autresVar   = fac.filter(f => f.type === 'Ponctuel' && f.categorie !== 'Achats matières').reduce((s,f) => s+f.ttc, 0);
+    const chargesFix  = fac.filter(f => f.type === 'Récurrent').reduce((s,f) => s+f.ttc, 0);
+    const totalCharg  = achatsMat + autresVar + chargesFix;
+    const margeBrute  = ca - achatsMat;
+    const margeNette  = ca - totalCharg;
+    const pctMarge    = ca > 0 ? margeNette / ca : null;
+    const ecartVsPM   = ca > 0 || totalCharg > 0 ? ca - pmMensuel : null;
+
+    return { nom, m, ca, especes, carte, virements, cheques, tr, virBque, chqBque, espRecup,
+             objectif, pctAtteint, achatsMat, autresVar, chargesFix, totalCharg,
+             margeBrute, margeNette, pctMarge, ecartVsPM };
+  });
+
+  // ---- totaux ----
+  const T = months.reduce((acc, m) => {
+    acc.ca         += m.ca;
+    acc.especes    += m.especes;
+    acc.carte      += m.carte;
+    acc.virements  += m.virements;
+    acc.cheques    += m.cheques;
+    acc.tr         += m.tr;
+    acc.virBque    += m.virBque;
+    acc.chqBque    += m.chqBque;
+    acc.espRecup   += m.espRecup;
+    acc.objectif   += m.objectif;
+    acc.achatsMat  += m.achatsMat;
+    acc.autresVar  += m.autresVar;
+    acc.chargesFix += m.chargesFix;
+    acc.totalCharg += m.totalCharg;
+    acc.margeBrute += m.margeBrute;
+    acc.margeNette += m.margeNette;
+    return acc;
+  }, {ca:0,especes:0,carte:0,virements:0,cheques:0,tr:0,virBque:0,chqBque:0,espRecup:0,
+      objectif:0,achatsMat:0,autresVar:0,chargesFix:0,totalCharg:0,margeBrute:0,margeNette:0});
+  T.pctAtteint = T.objectif > 0 ? T.ca / T.objectif : null;
+  T.pctMarge   = T.ca > 0 ? T.margeNette / T.ca : null;
+  T.ecartVsPM  = T.ca - pmMensuel * 12;
+
+  // ---- styles CSS ----
+  const TH = 'position:sticky;top:0;background:var(--rouge);color:var(--beige);padding:7px 8px;font-size:0.7rem;text-transform:uppercase;font-weight:600;letter-spacing:0.04em;white-space:nowrap;border-right:1px solid rgba(252,225,202,0.15);text-align:right';
+  const THL = TH + ';text-align:left';
+  const TD  = (right=true) => `padding:6px 8px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);font-size:0.82rem;${right?'text-align:right':'text-align:left'}`;
+  const TDN = (v, neg=false, zero=false) => {
+    if (v === null || v === undefined) return `<td style="${TD()}">—</td>`;
+    const color = v < 0 ? 'color:var(--rouge-light)' : v > 0 && neg===false ? '' : '';
+    const bold  = Math.abs(v) > 0 ? '' : 'color:var(--text3)';
+    return `<td style="${TD()};${v < 0 ? 'color:var(--rouge-light)' : ''}${v === 0 && zero ? 'color:var(--text3)' : ''}">${fmtE(v)}</td>`;
+  };
+  const TDPCT = (v) => v === null ? `<td style="${TD()}">—</td>` : `<td style="${TD()};${v < 0 ? 'color:var(--rouge-light)' : ''}">${(v*100).toFixed(1)}%</td>`;
+  const TDBOLD = (v, style='') => `<td style="${TD()};font-weight:700;${v<0?'color:var(--rouge-light)':'color:var(--rouge)'};${style}">${fmtE(v)}</td>`;
+
+  // Formater avec € sans espace en milliers (style Excel)
+  function fmtE(n) {
+    if (!n && n !== 0) return '—';
+    return n.toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
+  }
+
+  const rowHtml = (d, isTot=false) => {
+    const bg = isTot ? `background:var(--bg3);font-weight:700;` : '';
+    const hasActivity = d.ca > 0 || d.totalCharg > 0;
+    return `<tr>
+      <td style="${TD(false)};${bg}font-weight:${isTot?700:600}">${d.nom}</td>
+      <td style="${TD()};${bg}${d.ca > 0 ? 'color:var(--rouge)' : 'color:var(--text3)'}">${d.ca > 0 ? fmtE(d.ca) : '—'}</td>
+      <td style="${TD()};${bg}">${d.especes > 0 ? fmtE(d.especes) : '—'}</td>
+      <td style="${TD()};${bg}">${d.carte > 0 ? fmtE(d.carte) : '—'}</td>
+      <td style="${TD()};${bg}">${d.virements > 0 ? fmtE(d.virements) : '—'}</td>
+      <td style="${TD()};${bg}">${d.cheques > 0 ? fmtE(d.cheques) : '—'}</td>
+      <td style="${TD()};${bg}">${d.tr > 0 ? fmtE(d.tr) : '—'}</td>
+      <td style="${TD()};${bg}">${d.virBque > 0 ? fmtE(d.virBque) : '—'}</td>
+      <td style="${TD()};${bg}">${d.chqBque > 0 ? fmtE(d.chqBque) : '—'}</td>
+      <td style="${TD()};${bg}">${d.espRecup > 0 ? fmtE(d.espRecup) : '—'}</td>
+      <td style="${TD()};${bg}">${d.objectif > 0 ? fmtE(d.objectif) : '—'}</td>
+      ${TDPCT(d.pctAtteint)}
+      <td style="${TD()};${bg}">${d.achatsMat > 0 ? fmtE(d.achatsMat) : '—'}</td>
+      <td style="${TD()};${bg}">${d.autresVar > 0 ? fmtE(d.autresVar) : '—'}</td>
+      <td style="${TD()};${bg}">${hasActivity ? fmtE(d.chargesFix) : '—'}</td>
+      <td style="${TD()};${bg};font-weight:600">${hasActivity ? fmtE(d.totalCharg) : '—'}</td>
+      <td style="${TD()};${bg};${d.margeBrute < 0 ? 'color:var(--rouge-light)' : ''}">${hasActivity ? fmtE(d.margeBrute) : '—'}</td>
+      <td style="${TD()};${bg};${d.margeNette < 0 ? 'color:var(--rouge-light)' : 'color:var(--rouge)'};font-weight:600">${hasActivity ? fmtE(d.margeNette) : '—'}</td>
+      ${TDPCT(hasActivity ? d.pctMarge : null)}
+      <td style="${TD()};${bg};${d.ecartVsPM !== null && d.ecartVsPM < 0 ? 'color:var(--rouge-light)' : ''}">${d.ecartVsPM !== null ? fmtE(d.ecartVsPM) : '—'}</td>
+    </tr>`;
+  };
+
+  document.getElementById('synthese-table').innerHTML = `
+    <thead><tr>
+      <th style="${THL}">Mois</th>
+      <th style="${TH}">CA total</th>
+      <th style="${TH}">Espèces</th>
+      <th style="${TH}">Carte</th>
+      <th style="${TH}">Virements</th>
+      <th style="${TH}">Chèques</th>
+      <th style="${TH}">TR papier</th>
+      <th style="${TH}">Vir. bque</th>
+      <th style="${TH}">Chq. bque</th>
+      <th style="${TH}">Esp. récup.</th>
+      <th style="${TH}">Objectif</th>
+      <th style="${TH}">% atteint</th>
+      <th style="${TH}">Achats matières</th>
+      <th style="${TH}">Autres var.</th>
+      <th style="${TH}">Charges fixes</th>
+      <th style="${TH}">Total charges</th>
+      <th style="${TH}">Marge brute</th>
+      <th style="${TH}">Marge nette</th>
+      <th style="${TH}">% marge</th>
+      <th style="${TH}">Écart vs PM</th>
+    </tr></thead>
+    <tbody>
+      ${months.map(m => rowHtml(m)).join('')}
+      ${rowHtml({...T, nom:'TOTAL ANNÉE', ecartVsPM: T.ca - pmMensuel*12}, true)}
+    </tbody>`;
+
+  // ---- indicateurs clés ----
+  const moisAvecCA   = months.filter(m => m.ca > 0);
+  const meilleurMois = months.reduce((best, m) => m.ca > best.ca ? m : best, months[0]);
+  const objAnnuel    = 100000;
+  document.getElementById('synthese-indicators').innerHTML = `
+    <table style="width:100%;font-size:0.85rem;border-collapse:collapse">
+      <tr><td style="padding:5px 0;color:var(--text2)">CA total cumulé</td>
+          <td style="text-align:right;font-weight:700;color:var(--rouge)">${fmtE(T.ca)}</td></tr>
+      <tr style="background:rgba(108,21,30,0.04)">
+          <td style="padding:5px 4px;color:var(--text2)">Objectif annuel</td>
+          <td style="text-align:right">${fmtE(objAnnuel)}</td></tr>
+      <tr><td style="padding:5px 0;color:var(--text2)">% objectif annuel</td>
+          <td style="text-align:right;font-weight:700">${(T.ca/objAnnuel*100).toFixed(1)}%</td></tr>
+      <tr style="background:rgba(108,21,30,0.04)">
+          <td style="padding:5px 4px;color:var(--text2)">Meilleur mois (CA)</td>
+          <td style="text-align:right">${meilleurMois.nom}</td></tr>
+      <tr><td style="padding:5px 0;color:var(--text2)">CA du meilleur mois</td>
+          <td style="text-align:right">${fmtE(meilleurMois.ca)}</td></tr>
+      <tr style="background:rgba(108,21,30,0.04)">
+          <td style="padding:5px 4px;color:var(--text2)">Nb mois avec CA</td>
+          <td style="text-align:right">${moisAvecCA.length}</td></tr>
+      <tr><td style="padding:5px 0;color:var(--text2)">CA moyen / mois actif</td>
+          <td style="text-align:right">${moisAvecCA.length > 0 ? fmtE(T.ca/moisAvecCA.length) : '—'}</td></tr>
+    </table>`;
+
+  // ---- graphique CA mensuel ----
+  const maxCA = Math.max(...months.map(m => m.ca), 1);
+  document.getElementById('synthese-chart').innerHTML = `
+    <div style="display:flex;align-items:flex-end;gap:6px;height:140px;padding:0 4px">
+      ${months.map(m => `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="width:100%;background:var(--rouge);opacity:${m.ca>0?1:0.15};height:${Math.max(m.ca/maxCA*120,m.ca>0?4:0)}px;border-radius:3px 3px 0 0;transition:height 0.4s"></div>
+          <span style="font-size:0.58rem;color:var(--text2);transform:rotate(-40deg);transform-origin:top center;white-space:nowrap">${m.nom.substring(0,4)}</span>
+        </div>`).join('')}
+    </div>
+    <div style="margin-top:8px;font-size:0.75rem;color:var(--text2);text-align:center">
+      Point mort mensuel : <strong>${fmtE(pmMensuel)}</strong>
+    </div>`;
+}
+
+// ============================================================
+// RENDER POINT MORT
+// ============================================================
+
+function renderPointMort() {
+  const tauxMatiere = parseFloat(document.getElementById('pm-taux-matiere').value || 30) / 100;
+  document.getElementById('pm-taux-marge').value = Math.round((1 - tauxMatiere) * 100);
+
+  const totalMensuel = getChargesFixesTotal();
+  const totalAnnuel = totalMensuel * 12;
+  const pmMensuel = totalMensuel / (1 - tauxMatiere);
+  const pmAnnuel = pmMensuel * 12;
+  const pm300 = pmAnnuel / 300;
+
+  document.getElementById('pm-mensuel').textContent = fmt(pmMensuel);
+  document.getElementById('pm-journalier').textContent = fmt(pm300);
+  document.getElementById('pm-total-mensuel').textContent = fmt(totalMensuel);
+  document.getElementById('pm-total-annuel').textContent = fmt(totalAnnuel);
+
+  // Charges table
+  const table = document.getElementById('pm-charges-table');
+  table.innerHTML = `
+    <thead><tr><th>Poste</th><th>Montant mensuel</th><th>Note</th></tr></thead>
+    <tbody>
+      ${CHARGES_FIXES.map(c => `<tr>
+        <td>${c.poste}</td>
+        <td class="amount negative">${fmt(c.montant)}</td>
+        <td style="color:var(--text2); font-size:0.8rem">${c.note}</td>
+      </tr>`).join('')}
+    </tbody>`;
+
+  // Suivi
+  const ca = getCA();
+  const moisActifs = getData('encaissements').filter(e => caJour(e) > 0).length;
+  const pmProportion = moisActifs > 0 ? (pmMensuel * moisActifs) : pmMensuel;
+  const ecart = ca - pmProportion;
+  const pct = pmAnnuel > 0 ? ca / pmAnnuel : 0;
+
+  document.getElementById('pm-suivi').innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:16px">
+      <div><div class="card-title">CA cumulé</div><div class="card-value positive" style="font-size:1.5rem">${fmt(ca)}</div></div>
+      <div><div class="card-title">PM annuel à atteindre</div><div class="card-value" style="font-size:1.5rem">${fmt(pmAnnuel)}</div></div>
+      <div><div class="card-title">% PM annuel atteint</div><div class="card-value ${pct >= 1 ? 'positive' : 'negative'}" style="font-size:1.5rem">${fmtPct(pct)}</div></div>
+      <div><div class="card-title">Écart vs PM proportionnel</div><div class="card-value ${ecart >= 0 ? 'positive' : 'negative'}" style="font-size:1.5rem">${fmt(ecart)}</div></div>
+    </div>
+    <div class="progress-wrap" style="height:16px">
+      <div class="progress-bar" style="width:${Math.min(pct*100,100)}%; background:var(--rouge)"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text3);margin-top:4px">
+      <span>0 €</span><span>${fmt(pmAnnuel / 2)}</span><span>${fmt(pmAnnuel)}</span>
+    </div>`;
+}
+
+function updatePointMort() {
+  localStorage.setItem('pm-taux-matiere', document.getElementById('pm-taux-matiere').value);
+  renderPointMort();
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#6c151e;color:#fce1ca;padding:12px 20px;border-radius:10px;font-weight:600;font-size:0.9rem;z-index:999;box-shadow:0 4px 20px rgba(108,21,30,0.3)';
+  t.textContent = '✓ ' + msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+
+seedData();
+renderDashboard();
+</script>
+</body>
+</html>
